@@ -160,6 +160,6 @@ For a full character template:
 ## Notes
 
 - Spaces are left bare (not wrapped in spans) - this prevents Tumblr from collapsing them
-- Non-ASCII characters (punctuation, emoji, already-wonkified Unicode) pass through the span wrapping but do not consume gradient stops - only visible characters advance the gradient position
+- Every non-space character consumes a gradient stop, including punctuation, emoji, and already-wonkified Unicode; only spaces are left bare and do not advance the gradient position
 - The script handles CSS named colors (140+ entries), 3-digit hex shorthand, and 6-digit hex
 - Tumblr font size uses a 1-7 scale that maps to pixel values; size 3 (16px) is the default on most themes

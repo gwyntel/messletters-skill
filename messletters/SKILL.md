@@ -131,7 +131,7 @@ print(result)  # Ｈｅｌｌｏ Ｗｏｒｌｄ
 Show categories and sample outputs. Group by category — don't list all 121 raw.
 
 ### Identifying an unknown fancy string
-Run `reverse_lookup` on one character of the string to get candidate styles, then `convert` the plain word in each candidate and compare. Common confusions:
+Pass the plain ASCII letter you believe one character of the string to be to `reverse_lookup` (it only accepts plain ASCII) to get candidate styles, then `convert` the plain word in each candidate and compare. Common confusions:
 
 - **Math Serif Bold Italic** (`𝒔𝒆𝒆𝒅𝒃𝒐𝒙`) is a *serif* italic — elegant, reads as script to most eyes.
 - **Math Script (Royal) Bold** (`𝓼𝓮𝓮𝓭𝓫𝓸𝔁`) is the true flowing script.
@@ -176,7 +176,7 @@ python3 scripts/colorize.py "Hello world" --rainbow
 
 Additional options: `--font`, `--size`, `--bold`, `--italic`, `--word` (word-by-word gradient).
 
-Also supports recoloring existing gradient HTML and gradient labels for bios. See `references/colorizer-guide.md` for the full recoloring algorithm and card patterns.
+Recoloring existing gradient HTML is a manual extract-and-regenerate procedure (not a script feature); gradient labels for bios are covered too. See `references/colorizer-guide.md` for the full recoloring procedure and card patterns.
 
 ## Combining Pipeline
 

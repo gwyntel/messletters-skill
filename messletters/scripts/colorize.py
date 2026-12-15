@@ -14,6 +14,7 @@ Usage:
 """
 
 import argparse
+import html
 import random
 import re
 import sys
@@ -86,14 +87,17 @@ def parse_color(color_str):
             hex_str = hex_str[0]*2 + hex_str[1]*2 + hex_str[2]*2
         if len(hex_str) != 6:
             raise ValueError(f"Invalid hex color: {color_str}")
-        return (int(hex_str[0:2], 16), int(hex_str[2:4], 16), int(hex_str[4:6], 16))
+        try:
+            return (int(hex_str[0:2], 16), int(hex_str[2:4], 16), int(hex_str[4:6], 16))
+        except ValueError:
+            raise ValueError(f"Invalid hex color: {color_str}") from None
     
     raise ValueError(f"Cannot parse color: {color_str}. Use hex (#FF0000) or named (red, blue, etc.)")
 
 
 def rgb_to_hex(r, g, b):
     """Convert (r, g, b) to hex string like #FF0000."""
-    return f"#{int(r):02X}{int(g):02X}{int(b):02X}"
+    return f"#{int(r):02x}{int(g):02x}{int(b):02x}"
 
 
 def lerp_color(c1, c2, t):
@@ -169,29 +173,34 @@ SIZE_MAP = {1: 10, 2: 13, 3: 16, 4: 18, 5: 24, 6: 32, 7: 48}
 
 def colorize(text, colors):
     """Apply colors to text characters. Spaces are left bare."""
+    if not colors:
+        return html.escape(text)
     parts = []
-    color_idx = 0
     non_space_count = 0
-    
+
     for ch in text:
         if ch == " ":
             parts.append(" ")
         else:
-            c = colors[non_space_count % len(colors)] if non_space_count < len(colors) else colors[-1]
-            parts.append(f"<span style='color:{c};'>{ch}</span>")
+            c = colors[min(non_space_count, len(colors) - 1)]
+            parts.append(f"<span style='color:{c};'>{html.escape(ch)}</span>")
             non_space_count += 1
-    
+
     return "".join(parts)
 
 
 def colorize_words(text, colors):
     """Apply colors to whole words. Each word gets one color."""
+    if not colors:
+        return html.escape(text)
     words = text.split(" ")
     parts = []
+    word_idx = 0
     for i, word in enumerate(words):
-        c = colors[i % len(colors)] if i < len(colors) else colors[-1]
         if word:
-            parts.append(f"<span style='color:{c};'>{word}</span>")
+            c = colors[min(word_idx, len(colors) - 1)]
+            parts.append(f"<span style='color:{c};'>{html.escape(word)}</span>")
+            word_idx += 1
         if i < len(words) - 1:
             parts.append(" ")
     return "".join(parts)
@@ -215,9 +224,12 @@ def main():
     args = parser.parse_args()
     
     # Parse colors
-    start = parse_color(args.start)
-    end = parse_color(args.end)
-    mid = parse_color(args.middle) if args.middle else None
+    try:
+        start = parse_color(args.start)
+        end = parse_color(args.end)
+        mid = parse_color(args.middle) if args.middle else None
+    except ValueError as e:
+        parser.error(str(e))
     
     # Count units for color generation
     if args.word:
@@ -254,9 +266,9 @@ def main():
     # Outer wrapper for font/size
     style_parts = []
     if args.font:
-        style_parts.append(f"font-family:{args.font}")
+        style_parts.append(f"font-family:{html.escape(args.font, quote=True)}")
     if args.size:
-        px = SIZE_MAP.get(args.size, 16)
+        px = SIZE_MAP[args.size]
         style_parts.append(f"font-size:{px}px")
     
     if style_parts:
