@@ -10,6 +10,8 @@ metadata:
     related_skills: [xhb-111, refract]
 ---
 
+> **MANAGED:** gwyntel/messletters-skill is MANAGED and must be pull requested to make changes or updates. Do not edit in place on an agent host; PR this repo so the distro pin bump updates every agent.
+
 # Messletters — Unicode Fancy Text Converter
 
 Converts ASCII text into 121 Unicode "fancy text" styles using pre-extracted character mappings from [messletters.com](https://www.messletters.com/en/).
